@@ -14,26 +14,32 @@ namespace Calculator
 
             // Disaggregation the numbers and the calculation
             char symbol = Find_symbol(symbols, input_str);
-            Console.WriteLine(symbol);
-
             int num_1 = Find_num_1(input_str);
-            Console.WriteLine(num_1);
-
             int num_2 = Find_num_2(input_str, symbol);
-            Console.WriteLine(num_2);
 
-            // Switch-case
+            double result = 0;
             switch (symbol)
             {
                 case '+':
+                    result = num_1 + num_2;
                 break;
+
                 case '-':
+                    result = num_1 - num_2;
                 break;                
+
                 case '*':
+                    result = num_1 * num_2;
                 break;
                 case '/':
+                    result = num_1 / num_2;
+                break;
+                default:
+                    Console.WriteLine("Invalid symbol.");
                 break;
             }
+
+            Console.WriteLine($"{num_1} {symbol} {num_2} = {result}");
 
         }
 
@@ -81,7 +87,6 @@ namespace Calculator
             return num;
             
         }
-
     }
 }
 
