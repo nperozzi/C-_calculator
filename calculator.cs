@@ -1,3 +1,5 @@
+using System.Reflection.Emit;
+
 namespace Calculator
 {
     class Program
@@ -13,9 +15,24 @@ namespace Calculator
             char symbol = Find_symbol(symbols, input_str);
             Console.WriteLine(symbol);
 
-            
+            int num_1 = Find_num_1(input_str);
+            Console.WriteLine(num_1);
+
+            // num_2 = Find_num_2(input_str);
+
 
             // Switch-case
+            switch (symbol)
+            {
+                case '+':
+                break;
+                case '-':
+                break;                
+                case '*':
+                break;
+                case '/':
+                break;
+            }
 
         }
 
@@ -29,6 +46,18 @@ namespace Calculator
                 }
             }
             return 'Z';
+        }
+
+        static int Find_num_1(string input_str)
+        {
+            int num = 0;
+            int i = 0;
+            while ( i < input_str.Length && char.IsDigit(input_str[i]) )
+            {
+                num = num * 10 + (input_str[i] - '0');
+                i++;
+            }
+            return num;
         }
 
     }
