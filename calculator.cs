@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Reflection.Emit;
 
 namespace Calculator
@@ -18,8 +19,8 @@ namespace Calculator
             int num_1 = Find_num_1(input_str);
             Console.WriteLine(num_1);
 
-            // num_2 = Find_num_2(input_str);
-
+            int num_2 = Find_num_2(input_str, symbol);
+            Console.WriteLine(num_2);
 
             // Switch-case
             switch (symbol)
@@ -58,6 +59,27 @@ namespace Calculator
                 i++;
             }
             return num;
+        }
+
+        static int Find_num_2(string input_str, char symbol)
+        {
+            //Find symbol position
+            int symbol_index = input_str.IndexOf(symbol);
+
+            int num = 0;
+            int i = symbol_index;
+
+            //Skip non-digits:
+            while (i < input_str.Length && !char.IsDigit(input_str[i]))
+                i++;
+
+            while ( i < input_str.Length && char.IsDigit(input_str[i]) )
+            {
+                num = num * 10 + (input_str[i] - '0');
+                i++;
+            }
+            return num;
+            
         }
 
     }
