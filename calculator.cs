@@ -12,11 +12,13 @@ namespace Calculator
             Console.WriteLine("Enter a calculation: ");
             string? input_str = Console.ReadLine();     //? Indicates that the value can be null
 
-            // Disaggregation the numbers and the calculation
-            char symbol = Find_symbol(symbols, input_str);
-            int num_1 = Find_num_1(input_str);
-            int num_2 = Find_num_2(input_str, symbol);
+            if(!Try_Parse_Expression(input_str, symbols, out int num_1, out int num_2, out char symbol, out string error))
+            {
+                Console.WriteLine($"Error: {error}");
+                return;
+            }
 
+            // Disaggregation the numbers and the calculation
             double result = 0;
             switch (symbol)
             {
@@ -43,36 +45,85 @@ namespace Calculator
 
         }
 
-        static char Find_symbol(char[] symbols, string input_str)
+        static bool Try_Parse_Expression(string? input_str,
+                                        char[] symbols,
+                                        out int num_1,
+                                        out int num_2,
+                                        out char symbol,
+                                        out string error)
         {
-            foreach (char i in symbols)
+            num_1 = 0;
+            num_2 = 0;
+            symbol = '\0';
+            error = "";
+
+            if (string.IsNullOrWhiteSpace(input_str))
             {
-                if(input_str.Contains(i))
+                error = "Input is empty.";
+                return false;
+            }
+
+            if (!Try_Find_Symbol(symbols, input_str, out symbol))
+            {
+                error = "No valid operator found.";
+                return false;
+            }
+
+            if (!Try_Find_num_1(input_str, out num_1))
+            {
+                error = "There number to the left of the symbol is zero.";
+                return false;
+            }
+
+            if (!Try_Find_num_2(input_str, symbol, out num_2))
+            {
+                error = "There number to the right of the symbol is zero.";
+                return false;
+            }
+
+            return true;
+        }
+
+        static bool Try_Find_Symbol(char[] symbols, string input_str, out char symbol)
+        {
+            foreach (char s in symbols)
+            {
+                if (input_str.Contains(s))
                 {
-                    return i;
+                    symbol = s;
+                    return true;
                 }
             }
-            return 'Z';
+
+            symbol = '\0';
+            return false;
         }
 
-        static int Find_num_1(string input_str)
+        static bool Try_Find_num_1(string input_str, out int num_1)
         {
-            int num = 0;
+            num_1 = 0;
             int i = 0;
+
             while ( i < input_str.Length && char.IsDigit(input_str[i]) )
             {
-                num = num * 10 + (input_str[i] - '0');
+                num_1 = num_1 * 10 + (input_str[i] - '0');
                 i++;
             }
-            return num;
+
+            if(num_1 == 0)
+            {
+                return false;
+            }
+
+            return true;
         }
 
-        static int Find_num_2(string input_str, char symbol)
+        static bool Try_Find_num_2(string input_str, char symbol, out int num_2)
         {
             //Find symbol position
             int symbol_index = input_str.IndexOf(symbol);
 
-            int num = 0;
+            num_2 = 0;
             int i = symbol_index;
 
             //Skip non-digits:
@@ -81,10 +132,16 @@ namespace Calculator
 
             while ( i < input_str.Length && char.IsDigit(input_str[i]) )
             {
-                num = num * 10 + (input_str[i] - '0');
+                num_2 = num_2 * 10 + (input_str[i] - '0');
                 i++;
             }
-            return num;
+
+            if(num_2 == 0)
+            {
+                return false;
+            }
+
+            return true;
             
         }
     }
